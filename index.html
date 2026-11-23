@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hybrid Weather & Air Quality Monitoring (BMKG + Open-Meteo)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    #map { height: 420px; border-radius: 0.75rem; z-index: 1; }
+    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
+          <h1 class="text-xl font-bold tracking-tight text-white">Nusantara Weather & Air Quality Monitor</h1>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Polyglot Architecture: <span class="text-emerald-400 font-medium">PostgreSQL (Supabase)</span> + <span class="text-green-400 font-medium">MongoDB Atlas</span> | Sources: BMKG & Open-Meteo
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="lastUpdate" class="text-xs text-slate-400">Memuat data...</span>
+        <button id="syncBtn" onclick="triggerManualSync()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
+          <span>↻ Sync ETL Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Kota Terpantau (SQL Master)</p>
+        <p id="kpiCities" class="text-3xl font-bold text-white mt-1">-</p>
+        <p class="text-xs text-slate-500 mt-1">34 Ibu Kota Provinsi Indonesia</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Rata-Rata Suhu (BMKG)</p>
+        <p id="kpiTemp" class="text-3xl font-bold text-sky-400 mt-1">- °C</p>
+        <p class="text-xs text-slate-500 mt-1">Sumber: API Prakiraan Cuaca BMKG</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Rata-Rata PM2.5 (Open-Meteo)</p>
+        <p id="kpiPm25" class="text-3xl font-bold text-amber-400 mt-1">- µg/m³</p>
+        <p class="text-xs text-slate-500 mt-1">Partikulat Halus Kualitas Udara</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400 uppercase tracking-wider">Total Dokumen NoSQL (MongoDB)</p>
+        <p id="kpiMongo" class="text-3xl font-bold text-emerald-400 mt-1">-</p>
+        <p class="text-xs text-slate-500 mt-1">Time-Series Sensor Documents</p>
+      </div>
+    </div>
+
+    <!-- Map & Top Polluted Chart -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-white">Peta Sebaran Cuaca & Kualitas Udara Real-Time</h2>
+          <span class="text-xs text-slate-400">Klik titik kota untuk detail</span>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col">
+        <h2 class="font-semibold text-white mb-1">Top 10 Kota PM2.5 Tertinggi</h2>
+        <p class="text-xs text-slate-400 mb-4">Agregasi real-time dari MongoDB Atlas</p>
+        <div class="flex-1 relative min-h-[340px]">
+          <canvas id="pmChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Logs (PostgreSQL Relational Join) & City Table -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Alert Logs -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-semibold text-white">Log Peringatan Dini (PostgreSQL)</h2>
+            <p class="text-xs text-slate-400">Relasi JOIN: alert_logs × locations × aqi_thresholds</p>
+          </div>
+          <span class="text-xs bg-rose-500/20 text-rose-300 px-2 py-1 rounded">SQL Relational</span>
+        </div>
+        <div id="alertList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+          <p class="text-sm text-slate-500">Memuat log peringatan...</p>
+        </div>
+      </div>
+
+      <!-- Full 34 Cities Table -->
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4 overflow-hidden">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-semibold text-white">Data Gabungan 34 Ibu Kota Provinsi</h2>
+            <p class="text-xs text-slate-400">Hasil Transformasi ETL BMKG + Open-Meteo</p>
+          </div>
+          <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded">MongoDB NoSQL</span>
+        </div>
+        <div class="overflow-x-auto max-h-[380px]">
+          <table class="w-full text-left text-sm">
+            <thead class="text-xs uppercase bg-slate-800/80 text-slate-300 sticky top-0">
+              <tr>
+                <th class="px-3 py-2.5">Kota</th>
+                <th class="px-3 py-2.5">Cuaca (BMKG)</th>
+                <th class="px-3 py-2.5">Suhu / Lembap</th>
+                <th class="px-3 py-2.5">PM2.5</th>
+                <th class="px-3 py-2.5">PM10</th>
+                <th class="px-3 py-2.5">Status AQI</th>
+              </tr>
+            </thead>
+            <tbody id="cityTableBody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Inisialisasi Peta Indonesia
+    // Inisialisasi Peta Indonesia (OpenStreetMap Gratis Tanpa API Key)
+    const map = L.map('map').setView([-2.5, 118.0], 5);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    let markersLayer = L.layerGroup().addTo(map);
+    let pmChartInstance = null;
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch('/api/dashboard-data');
+        const data = await res.json();
+
+        // Update KPI
+        document.getElementById('kpiCities').textContent = data.summary.total_cities;
+        document.getElementById('kpiTemp').textContent = `${data.summary.avg_temp} °C`;
+        document.getElementById('kpiPm25').textContent = `${data.summary.avg_pm25} µg/m³`;
+        document.getElementById('kpiMongo').textContent = data.summary.total_mongo_docs.toLocaleString('id-ID');
+
+        if (data.cities.length > 0 && data.cities[0].recorded_at) {
+          const dt = new Date(data.cities[0].recorded_at);
+          document.getElementById('lastUpdate').textContent = `Update terakhir: ${dt.toLocaleTimeString('id-ID')} WIB`;
+        }
+
+        // Update Peta
+        markersLayer.clearLayers();
+        data.cities.forEach(c => {
+          if (!c.latitude || !c.longitude) return;
+          const color = c.aqi_status.color || '#22c55e';
+          const circle = L.circleMarker([c.latitude, c.longitude], {
+            radius: 9,
+            fillColor: color,
+            color: '#ffffff',
+            weight: 1.5,
+            opacity: 1,
+            fillOpacity: 0.85
+          });
+
+          circle.bindPopup(`
+            <div style="color:#0f172a; min-width:180px;">
+              <strong>${c.city_name}</strong> (${c.province})<br/>
+              <hr style="margin:4px 0;"/>
+              🌤️ Cuaca: <b>${c.weather.condition_desc}</b> (${c.weather.temperature_c}°C)<br/>
+              💨 Kelembapan: ${c.weather.humidity_pct}% | Angin: ${c.weather.wind_speed_kmh} km/j<br/>
+              🏭 PM2.5: <b>${c.air_quality.pm2_5} µg/m³</b><br/>
+              📊 Status: <span style="font-weight:bold; color:${color};">${c.aqi_status.label}</span>
+            </div>
+          `);
+          circle.addTo(markersLayer);
+        });
+
+        // Update Chart Top 10 PM2.5
+        const top10 = data.cities.slice(0, 10);
+        const ctx = document.getElementById('pmChart').getContext('2d');
+        if (pmChartInstance) pmChartInstance.destroy();
+        pmChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: top10.map(c => c.city_name),
+            datasets: [{
+              label: 'PM2.5 (µg/m³)',
+              data: top10.map(c => c.air_quality.pm2_5),
+              backgroundColor: top10.map(c => c.aqi_status.color || '#38bdf8'),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+              y: { ticks: { color: '#e2e8f0', font: { size: 11 } }, grid: { display: false } }
+            }
+          }
+        });
+
+        // Update Tabel 34 Kota
+        const tbody = document.getElementById('cityTableBody');
+        tbody.innerHTML = data.cities.map(c => `
+          <tr class="hover:bg-slate-800/40">
+            <td class="px-3 py-2.5 font-medium text-white">${c.city_name}<div class="text-xs text-slate-500">${c.province}</div></td>
+            <td class="px-3 py-2.5 text-slate-300">${c.weather.condition_desc}</td>
+            <td class="px-3 py-2.5 text-slate-300">${c.weather.temperature_c}°C / ${c.weather.humidity_pct}%</td>
+            <td class="px-3 py-2.5 font-semibold text-white">${c.air_quality.pm2_5}</td>
+            <td class="px-3 py-2.5 text-slate-400">${c.air_quality.pm10}</td>
+            <td class="px-3 py-2.5">
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background-color:${c.aqi_status.color}25; color:${c.aqi_status.color}; border:1px solid ${c.aqi_status.color}50;">
+                ${c.aqi_status.label}
+              </span>
+            </td>
+          </tr>
+        `).join('');
+
+        // Update Alert Logs dari PostgreSQL
+        const alertBox = document.getElementById('alertList');
+        if (data.alerts.length === 0) {
+          alertBox.innerHTML = `<p class="text-sm text-slate-500">Belum ada kota dengan status Tidak Sehat / Berbahaya.</p>`;
+        } else {
+          alertBox.innerHTML = data.alerts.map(a => `
+            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-sm text-white">${a.city_name}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded" style="background-color:${a.color_code}25; color:${a.color_code};">${a.status_label}</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-1">PM2.5 tercatat: <b>${a.recorded_pm25} µg/m³</b> • Cuaca: ${a.weather_condition}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${a.triggered_at} WIB</p>
+            </div>
+          `).join('');
+        }
+
+      } catch (err) {
+        console.error('Gagal memuat dashboard:', err);
+      }
+    }
+
+    async function triggerManualSync() {
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳ Menarik 34 Kota...</span>';
+      try {
+        await fetch('/api/trigger-etl', { method: 'POST' });
+        await loadDashboard();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>↻ Sync ETL Sekarang</span>';
+      }
+    }
+
+    loadDashboard();
+    // Auto-refresh tampilan setiap 60 detik
+    setInterval(loadDashboard, 60000);
+  </script>
+</body>
+</html>

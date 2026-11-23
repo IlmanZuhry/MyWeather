@@ -1,0 +1,1090 @@
+[
+  {
+    "location_id": 1,
+    "adm4_code": "11.71.01.2001",
+    "city_name": "Banda Aceh",
+    "province": "Aceh",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 4.8,
+      "wind_direction": "E",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 28.2,
+      "pm10": 29.4,
+      "carbon_monoxide": 2303.0,
+      "nitrogen_dioxide": 15.2,
+      "ozone": 48.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 5.0
+    },
+    "_id": "6b04595ad860db43bc3a293c"
+  },
+  {
+    "location_id": 2,
+    "adm4_code": "12.71.01.1001",
+    "city_name": "Medan",
+    "province": "Sumatera Utara",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 24.0,
+      "humidity_pct": 97.0,
+      "wind_speed_kmh": 6.1,
+      "wind_direction": "SW",
+      "condition_desc": "Hujan Ringan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 60.8,
+      "pm10": 62.2,
+      "carbon_monoxide": 1522.0,
+      "nitrogen_dioxide": 45.2,
+      "ozone": 25.0
+    },
+    "aqi_status": {
+      "label": "Tidak Sehat",
+      "color": "#f97316",
+      "recommendation": "Gunakan masker saat di luar ruangan dan kurangi paparan udara terbuka."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 26.0
+    },
+    "_id": "6b04595ad860db43bc3a293d"
+  },
+  {
+    "location_id": 3,
+    "adm4_code": "13.71.01.1001",
+    "city_name": "Padang",
+    "province": "Sumatera Barat",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 90.0,
+      "wind_speed_kmh": 4.4,
+      "wind_direction": "NE",
+      "condition_desc": "Hujan Sedang"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 30.6,
+      "pm10": 31.1,
+      "carbon_monoxide": 2114.0,
+      "nitrogen_dioxide": 20.6,
+      "ozone": 39.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 49.0
+    },
+    "_id": "6b04595ad860db43bc3a293e"
+  },
+  {
+    "location_id": 4,
+    "adm4_code": "14.71.01.1002",
+    "city_name": "Pekanbaru",
+    "province": "Riau",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 97.0,
+      "wind_speed_kmh": 1.2,
+      "wind_direction": "W",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 17.0,
+      "pm10": 17.3,
+      "carbon_monoxide": 670.0,
+      "nitrogen_dioxide": 12.7,
+      "ozone": 36.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 17.0
+    },
+    "_id": "6b04595ad860db43bc3a293f"
+  },
+  {
+    "location_id": 5,
+    "adm4_code": "15.71.01.1001",
+    "city_name": "Jambi",
+    "province": "Jambi",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 96.0,
+      "wind_speed_kmh": 1.1,
+      "wind_direction": "W",
+      "condition_desc": "Cerah Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 11.3,
+      "pm10": 11.5,
+      "carbon_monoxide": 322.0,
+      "nitrogen_dioxide": 7.8,
+      "ozone": 27.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 16.0
+    },
+    "_id": "6b04595ad860db43bc3a2940"
+  },
+  {
+    "location_id": 6,
+    "adm4_code": "16.71.01.1001",
+    "city_name": "Palembang",
+    "province": "Sumatera Selatan",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 3.3,
+      "wind_direction": "N",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 11.4,
+      "pm10": 11.5,
+      "carbon_monoxide": 787.0,
+      "nitrogen_dioxide": 9.8,
+      "ozone": 48.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 5.0
+    },
+    "_id": "6b04595ad860db43bc3a2941"
+  },
+  {
+    "location_id": 7,
+    "adm4_code": "17.71.01.1001",
+    "city_name": "Bengkulu",
+    "province": "Bengkulu",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 97.0,
+      "wind_speed_kmh": 2.2,
+      "wind_direction": "N",
+      "condition_desc": "Hujan Ringan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 20.4,
+      "pm10": 20.6,
+      "carbon_monoxide": 598.0,
+      "nitrogen_dioxide": 13.1,
+      "ozone": 18.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 18.0
+    },
+    "_id": "6b04595ad860db43bc3a2942"
+  },
+  {
+    "location_id": 8,
+    "adm4_code": "18.71.01.1003",
+    "city_name": "Bandar Lampung",
+    "province": "Lampung",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 4.2,
+      "wind_direction": "S",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 25.4,
+      "pm10": 27.0,
+      "carbon_monoxide": 745.0,
+      "nitrogen_dioxide": 11.5,
+      "ozone": 50.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 91.0
+    },
+    "_id": "6b04595ad860db43bc3a2943"
+  },
+  {
+    "location_id": 9,
+    "adm4_code": "19.71.01.1002",
+    "city_name": "Pangkalpinang",
+    "province": "Kepulauan Bangka Belitung",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 8.1,
+      "wind_direction": "SW",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 5.8,
+      "pm10": 6.9,
+      "carbon_monoxide": 563.0,
+      "nitrogen_dioxide": 6.7,
+      "ozone": 36.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 5.0
+    },
+    "_id": "6b04595ad860db43bc3a2944"
+  },
+  {
+    "location_id": 10,
+    "adm4_code": "21.72.01.1001",
+    "city_name": "Tanjungpinang",
+    "province": "Kepulauan Riau",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 88.0,
+      "wind_speed_kmh": 8.4,
+      "wind_direction": "NW",
+      "condition_desc": "Cerah Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 8.3,
+      "pm10": 12.0,
+      "carbon_monoxide": 417.0,
+      "nitrogen_dioxide": 5.5,
+      "ozone": 82.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 26.0
+    },
+    "_id": "6b04595ad860db43bc3a2945"
+  },
+  {
+    "location_id": 11,
+    "adm4_code": "31.71.01.1001",
+    "city_name": "Jakarta Pusat",
+    "province": "DKI Jakarta",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 92.0,
+      "wind_speed_kmh": 2.7,
+      "wind_direction": "S",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 73.8,
+      "pm10": 75.4,
+      "carbon_monoxide": 2606.0,
+      "nitrogen_dioxide": 81.4,
+      "ozone": 46.0
+    },
+    "aqi_status": {
+      "label": "Tidak Sehat",
+      "color": "#f97316",
+      "recommendation": "Gunakan masker saat di luar ruangan dan kurangi paparan udara terbuka."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 6.0
+    },
+    "_id": "6b04595ad860db43bc3a2946"
+  },
+  {
+    "location_id": 12,
+    "adm4_code": "32.73.05.1001",
+    "city_name": "Bandung",
+    "province": "Jawa Barat",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 23.0,
+      "humidity_pct": 90.0,
+      "wind_speed_kmh": 0.8,
+      "wind_direction": "SE",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 156.9,
+      "pm10": 157.4,
+      "carbon_monoxide": 1765.0,
+      "nitrogen_dioxide": 82.9,
+      "ozone": 4.0
+    },
+    "aqi_status": {
+      "label": "Berbahaya",
+      "color": "#ef4444",
+      "recommendation": "Hindari seluruh aktivitas luar ruangan dan tutup ventilasi ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 703.0
+    },
+    "_id": "6b04595ad860db43bc3a2947"
+  },
+  {
+    "location_id": 13,
+    "adm4_code": "33.74.01.1001",
+    "city_name": "Semarang",
+    "province": "Jawa Tengah",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 28.0,
+      "humidity_pct": 87.0,
+      "wind_speed_kmh": 0.7,
+      "wind_direction": "SE",
+      "condition_desc": "Hujan Ringan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 33.9,
+      "pm10": 36.3,
+      "carbon_monoxide": 1401.0,
+      "nitrogen_dioxide": 19.2,
+      "ozone": 62.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 11.0
+    },
+    "_id": "6b04595ad860db43bc3a2948"
+  },
+  {
+    "location_id": 14,
+    "adm4_code": "34.71.01.1001",
+    "city_name": "Yogyakarta",
+    "province": "DI Yogyakarta",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 94.0,
+      "wind_speed_kmh": 2.2,
+      "wind_direction": "N",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 40.3,
+      "pm10": 41.8,
+      "carbon_monoxide": 1803.0,
+      "nitrogen_dioxide": 21.0,
+      "ozone": 8.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 106.0
+    },
+    "_id": "6b04595ad860db43bc3a2949"
+  },
+  {
+    "location_id": 15,
+    "adm4_code": "35.78.08.1001",
+    "city_name": "Surabaya",
+    "province": "Jawa Timur",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 28.0,
+      "humidity_pct": 82.0,
+      "wind_speed_kmh": 6.5,
+      "wind_direction": "SE",
+      "condition_desc": "Cerah"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 43.4,
+      "pm10": 44.5,
+      "carbon_monoxide": 905.0,
+      "nitrogen_dioxide": 48.9,
+      "ozone": 26.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 8.0
+    },
+    "_id": "6b04595ad860db43bc3a294a"
+  },
+  {
+    "location_id": 16,
+    "adm4_code": "36.73.01.1001",
+    "city_name": "Serang",
+    "province": "Banten",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 96.0,
+      "wind_speed_kmh": 8.8,
+      "wind_direction": "SE",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 75.0,
+      "pm10": 75.0,
+      "carbon_monoxide": 1133.0,
+      "nitrogen_dioxide": 45.4,
+      "ozone": 57.0
+    },
+    "aqi_status": {
+      "label": "Tidak Sehat",
+      "color": "#f97316",
+      "recommendation": "Gunakan masker saat di luar ruangan dan kurangi paparan udara terbuka."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 23.0
+    },
+    "_id": "6b04595ad860db43bc3a294b"
+  },
+  {
+    "location_id": 17,
+    "adm4_code": "51.71.01.1001",
+    "city_name": "Denpasar",
+    "province": "Bali",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 24.0,
+      "humidity_pct": 87.0,
+      "wind_speed_kmh": 12.4,
+      "wind_direction": "E",
+      "condition_desc": "Cerah Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 17.8,
+      "pm10": 22.9,
+      "carbon_monoxide": 781.0,
+      "nitrogen_dioxide": 6.8,
+      "ozone": 43.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 20.0
+    },
+    "_id": "6b04595ad860db43bc3a294c"
+  },
+  {
+    "location_id": 18,
+    "adm4_code": "52.71.01.1002",
+    "city_name": "Mataram",
+    "province": "Nusa Tenggara Barat",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 86.0,
+      "wind_speed_kmh": 11.4,
+      "wind_direction": "E",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 12.6,
+      "pm10": 17.1,
+      "carbon_monoxide": 555.0,
+      "nitrogen_dioxide": 5.9,
+      "ozone": 35.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 23.0
+    },
+    "_id": "6b04595ad860db43bc3a294d"
+  },
+  {
+    "location_id": 19,
+    "adm4_code": "53.71.01.1001",
+    "city_name": "Kupang",
+    "province": "Nusa Tenggara Timur",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 28.0,
+      "humidity_pct": 83.0,
+      "wind_speed_kmh": 11.1,
+      "wind_direction": "SE",
+      "condition_desc": "Cerah Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 10.2,
+      "pm10": 13.0,
+      "carbon_monoxide": 1025.0,
+      "nitrogen_dioxide": 6.0,
+      "ozone": 26.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 98.0
+    },
+    "_id": "6b04595ad860db43bc3a294e"
+  },
+  {
+    "location_id": 20,
+    "adm4_code": "61.71.01.1002",
+    "city_name": "Pontianak",
+    "province": "Kalimantan Barat",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 98.0,
+      "wind_speed_kmh": 3.1,
+      "wind_direction": "NE",
+      "condition_desc": "Cerah Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 30.5,
+      "pm10": 30.9,
+      "carbon_monoxide": 458.0,
+      "nitrogen_dioxide": 14.2,
+      "ozone": 33.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 8.0
+    },
+    "_id": "6b04595ad860db43bc3a294f"
+  },
+  {
+    "location_id": 21,
+    "adm4_code": "62.71.01.1001",
+    "city_name": "Palangkaraya",
+    "province": "Kalimantan Tengah",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 98.0,
+      "wind_speed_kmh": 2.0,
+      "wind_direction": "N",
+      "condition_desc": "Hujan Ringan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 5.8,
+      "pm10": 5.9,
+      "carbon_monoxide": 196.0,
+      "nitrogen_dioxide": 1.4,
+      "ozone": 27.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 15.0
+    },
+    "_id": "6b04595ad860db43bc3a2950"
+  },
+  {
+    "location_id": 22,
+    "adm4_code": "63.72.02.1001",
+    "city_name": "Banjarbaru",
+    "province": "Kalimantan Selatan",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 26.0,
+      "humidity_pct": 98.0,
+      "wind_speed_kmh": 1.0,
+      "wind_direction": "NW",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 16.3,
+      "pm10": 16.8,
+      "carbon_monoxide": 616.0,
+      "nitrogen_dioxide": 14.3,
+      "ozone": 30.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 28.0
+    },
+    "_id": "6b04595ad860db43bc3a2951"
+  },
+  {
+    "location_id": 23,
+    "adm4_code": "64.72.01.1002",
+    "city_name": "Samarinda",
+    "province": "Kalimantan Timur",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 97.0,
+      "wind_speed_kmh": 2.9,
+      "wind_direction": "N",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 9.2,
+      "pm10": 10.6,
+      "carbon_monoxide": 501.0,
+      "nitrogen_dioxide": 6.2,
+      "ozone": 44.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 7.0
+    },
+    "_id": "6b04595ad860db43bc3a2952"
+  },
+  {
+    "location_id": 24,
+    "adm4_code": "65.01.05.1001",
+    "city_name": "Tanjung Selor",
+    "province": "Kalimantan Utara",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 24.0,
+      "humidity_pct": 98.0,
+      "wind_speed_kmh": 6.1,
+      "wind_direction": "W",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 3.6,
+      "pm10": 3.9,
+      "carbon_monoxide": 133.0,
+      "nitrogen_dioxide": 0.7,
+      "ozone": 31.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 5.0
+    },
+    "_id": "6b04595ad860db43bc3a2953"
+  },
+  {
+    "location_id": 25,
+    "adm4_code": "71.71.01.1002",
+    "city_name": "Manado",
+    "province": "Sulawesi Utara",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 27.0,
+      "humidity_pct": 75.0,
+      "wind_speed_kmh": 10.0,
+      "wind_direction": "Variable",
+      "condition_desc": "Berawan (Fallback)"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 3.9,
+      "pm10": 5.7,
+      "carbon_monoxide": 984.0,
+      "nitrogen_dioxide": 2.7,
+      "ozone": 33.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "",
+      "openmeteo_elevation": 56.0
+    },
+    "_id": "6b04595ad860db43bc3a2954"
+  },
+  {
+    "location_id": 26,
+    "adm4_code": "72.71.01.1002",
+    "city_name": "Palu",
+    "province": "Sulawesi Tengah",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 24.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 4.8,
+      "wind_direction": "SE",
+      "condition_desc": "Cerah"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 16.4,
+      "pm10": 16.9,
+      "carbon_monoxide": 704.0,
+      "nitrogen_dioxide": 12.6,
+      "ozone": 16.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 30.0
+    },
+    "_id": "6b04595ad860db43bc3a2955"
+  },
+  {
+    "location_id": 27,
+    "adm4_code": "73.71.01.1002",
+    "city_name": "Makassar",
+    "province": "Sulawesi Selatan",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 28.0,
+      "humidity_pct": 89.0,
+      "wind_speed_kmh": 6.3,
+      "wind_direction": "NE",
+      "condition_desc": "Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 63.8,
+      "pm10": 64.7,
+      "carbon_monoxide": 1487.0,
+      "nitrogen_dioxide": 40.3,
+      "ozone": 2.0
+    },
+    "aqi_status": {
+      "label": "Tidak Sehat",
+      "color": "#f97316",
+      "recommendation": "Gunakan masker saat di luar ruangan dan kurangi paparan udara terbuka."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 5.0
+    },
+    "_id": "6b04595ad860db43bc3a2956"
+  },
+  {
+    "location_id": 28,
+    "adm4_code": "74.71.01.1002",
+    "city_name": "Kendari",
+    "province": "Sulawesi Tenggara",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 27.0,
+      "humidity_pct": 75.0,
+      "wind_speed_kmh": 10.0,
+      "wind_direction": "Variable",
+      "condition_desc": "Berawan (Fallback)"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 12.4,
+      "pm10": 13.6,
+      "carbon_monoxide": 175.0,
+      "nitrogen_dioxide": 7.6,
+      "ozone": 21.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "",
+      "openmeteo_elevation": 2.0
+    },
+    "_id": "6b04595ad860db43bc3a2957"
+  },
+  {
+    "location_id": 29,
+    "adm4_code": "75.71.01.1002",
+    "city_name": "Gorontalo",
+    "province": "Gorontalo",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 25.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 5.0,
+      "wind_direction": "NW",
+      "condition_desc": "Cerah"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 18.5,
+      "pm10": 18.9,
+      "carbon_monoxide": 736.0,
+      "nitrogen_dioxide": 8.6,
+      "ozone": 16.0
+    },
+    "aqi_status": {
+      "label": "Sedang",
+      "color": "#eab308",
+      "recommendation": "Kualitas udara dapat diterima. Kelompok sensitif sebaiknya kurangi aktivitas berat."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 7.0
+    },
+    "_id": "6b04595ad860db43bc3a2958"
+  },
+  {
+    "location_id": 30,
+    "adm4_code": "76.02.01.1002",
+    "city_name": "Mamuju",
+    "province": "Sulawesi Barat",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 22.0,
+      "humidity_pct": 95.0,
+      "wind_speed_kmh": 1.2,
+      "wind_direction": "E",
+      "condition_desc": "Cerah"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 6.2,
+      "pm10": 7.5,
+      "carbon_monoxide": 212.0,
+      "nitrogen_dioxide": 0.9,
+      "ozone": 70.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 3.0
+    },
+    "_id": "6b04595ad860db43bc3a2959"
+  },
+  {
+    "location_id": 31,
+    "adm4_code": "81.71.01.1002",
+    "city_name": "Ambon",
+    "province": "Maluku",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 28.0,
+      "humidity_pct": 81.0,
+      "wind_speed_kmh": 0.9,
+      "wind_direction": "W",
+      "condition_desc": "Cerah"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 5.1,
+      "pm10": 6.7,
+      "carbon_monoxide": 1093.0,
+      "nitrogen_dioxide": 1.6,
+      "ozone": 48.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 7.0
+    },
+    "_id": "6b04595ad860db43bc3a295a"
+  },
+  {
+    "location_id": 32,
+    "adm4_code": "82.72.01.1001",
+    "city_name": "Sofifi",
+    "province": "Maluku Utara",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 28.0,
+      "humidity_pct": 81.0,
+      "wind_speed_kmh": 8.0,
+      "wind_direction": "N",
+      "condition_desc": "Cerah"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 5.6,
+      "pm10": 7.8,
+      "carbon_monoxide": 159.0,
+      "nitrogen_dioxide": 1.1,
+      "ozone": 40.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 5.0
+    },
+    "_id": "6b04595ad860db43bc3a295b"
+  },
+  {
+    "location_id": 33,
+    "adm4_code": "91.71.01.1002",
+    "city_name": "Jayapura",
+    "province": "Papua",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 24.0,
+      "humidity_pct": 96.0,
+      "wind_speed_kmh": 2.4,
+      "wind_direction": "SE",
+      "condition_desc": "Cerah Berawan"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 8.1,
+      "pm10": 11.3,
+      "carbon_monoxide": 287.0,
+      "nitrogen_dioxide": 1.8,
+      "ozone": 28.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "2026-11-23T12:00:00",
+      "openmeteo_elevation": 22.0
+    },
+    "_id": "6b04595ad860db43bc3a295c"
+  },
+  {
+    "location_id": 34,
+    "adm4_code": "92.02.01.1002",
+    "city_name": "Manokwari",
+    "province": "Papua Barat",
+    "recorded_at": "2026-11-23T22:18:13.408603+07:00",
+    "timestamp_epoch": 1795447093,
+    "weather_bmkg": {
+      "temperature_c": 27.0,
+      "humidity_pct": 75.0,
+      "wind_speed_kmh": 10.0,
+      "wind_direction": "Variable",
+      "condition_desc": "Berawan (Fallback)"
+    },
+    "air_quality_openmeteo": {
+      "pm2_5": 3.6,
+      "pm10": 3.9,
+      "carbon_monoxide": 235.0,
+      "nitrogen_dioxide": 10.7,
+      "ozone": 14.0
+    },
+    "aqi_status": {
+      "label": "Baik",
+      "color": "#22c55e",
+      "recommendation": "Kualitas udara sangat baik, aman untuk aktivitas luar ruangan."
+    },
+    "source_metadata": {
+      "bmkg_analysis_date": "",
+      "openmeteo_elevation": 23.0
+    },
+    "_id": "6b04595ad860db43bc3a295d"
+  }
+]
