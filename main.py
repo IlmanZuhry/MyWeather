@@ -5,7 +5,6 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 from pymongo import MongoClient
 from dotenv import load_dotenv
-from etl_pipeline import run_etl_job
 
 load_dotenv()
 
@@ -14,9 +13,18 @@ MONGO_URI = os.getenv("MONGO_URI")
 
 app = FastAPI(title="Hybrid Weather & AQI Monitoring System")
 
-mongo_client = MongoClient(MONGO_URI)
-mongo_db = mongo_client["hybrid_environment_db"]
-readings_collection = mongo_db["weather_air_readings"]
+_mongo_client = None
+
+
+def get_readings_collection():
+    global _mongo_client
+    if _mongo_client is None:
+        _mongo_client = MongoClient(
+            MONGO_URI,
+            serverSelectionTimeoutMS=20000,
+            connectTimeoutMS=20000,
+        )
+    return _mongo_client["hybrid_environment_db"]["weather_air_readings"]
 
 
 def get_pg_connection():
@@ -89,7 +97,8 @@ def get_dashboard_data():
         cur.close()
         conn.close()
 
-        # 3. Ambil pembacaan terbaru untuk setiap kota dari MongoDB (Group by location_id agar pas 34 kota)
+        # 3. Ambil pembacaan terbaru untuk setiap kota dari MongoDB
+        readings_collection = get_readings_collection()
         pipeline = [
             {"$sort": {"timestamp_epoch": -1}},
             {
@@ -122,10 +131,8 @@ def get_dashboard_data():
                 "aqi_status": doc.get("aqi_status", {}),
             })
 
-        # Urutkan kota dari PM2.5 tertinggi ke terendah
         combined_cities.sort(key=lambda x: x["air_quality"].get("pm2_5", 0), reverse=True)
 
-        # Hitung statistik ringkasan
         total_mongo_docs = readings_collection.count_documents({})
         avg_temp = round(
             sum(c["weather"].get("temperature_c", 0) for c in combined_cities) / len(combined_cities), 1
@@ -155,9 +162,11 @@ def get_dashboard_data():
 def trigger_etl_now():
     """Menjalankan siklus ETL secara manual dari tombol Dashboard"""
     try:
+        from etl_pipeline import run_etl_job
         run_etl_job()
         return {"status": "success", "message": "Siklus ETL selesai dan database diperbarui."}
     except Exception as e:
+        traceback.print_exc()
         return JSONResponse(status_code=500, content={"status": "error", "message": str(e)})
 
 
