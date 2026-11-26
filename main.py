@@ -1,6 +1,7 @@
 import os
 import traceback
 import psycopg2
+from datetime import datetime, timezone, timedelta
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, JSONResponse
 from pymongo import MongoClient
@@ -11,7 +12,7 @@ load_dotenv()
 SUPABASE_URI = os.getenv("SUPABASE_URI")
 MONGO_URI = os.getenv("MONGO_URI")
 
-app = FastAPI(title="Hybrid Weather & AQI Monitoring System")
+app = FastAPI(title="MyWeather - Pantau Cuaca & Kualitas Udara")
 
 _mongo_client = None
 
@@ -31,6 +32,16 @@ def get_pg_connection():
     return psycopg2.connect(SUPABASE_URI)
 
 
+def format_jam_wib(iso_str):
+    if not iso_str:
+        return "-"
+    try:
+        dt = datetime.fromisoformat(iso_str)
+        return dt.strftime("%H.%M WIB")
+    except Exception:
+        return "-"
+
+
 @app.get("/", response_class=HTMLResponse)
 def serve_dashboard():
     with open("index.html", "r", encoding="utf-8") as f:
@@ -39,7 +50,7 @@ def serve_dashboard():
 
 @app.get("/api/dashboard-data")
 def get_dashboard_data():
-    """Menggabungkan data Relasional (Supabase) dan NoSQL Time-Series (MongoDB)"""
+    """Menggabungkan data Relasional (Supabase) dan NoSQL Time-Series (MongoDB) untuk UI MyWeather"""
     try:
         conn = get_pg_connection()
         cur = conn.cursor()
@@ -62,7 +73,7 @@ def get_dashboard_data():
             for r in loc_rows
         }
 
-        # 2. Ambil 15 log peringatan terbaru (JOIN 3 tabel relasional di Supabase)
+        # 2. Ambil 20 log peringatan terbaru (JOIN 3 tabel relasional di Supabase)
         cur.execute("""
             SELECT 
                 a.alert_id,
@@ -72,12 +83,12 @@ def get_dashboard_data():
                 t.color_code,
                 a.recorded_pm25,
                 a.weather_condition,
-                TO_CHAR(a.alert_time AT TIME ZONE 'Asia/Jakarta', 'DD Mon YYYY HH24:MI') as waktu
+                TO_CHAR(a.alert_time AT TIME ZONE 'Asia/Jakarta', 'DD Mon, HH24.MI') as waktu
             FROM alert_logs a
             JOIN locations l ON a.location_id = l.location_id
             JOIN aqi_thresholds t ON a.threshold_id = t.threshold_id
             ORDER BY a.alert_time DESC
-            LIMIT 15;
+            LIMIT 20;
         """)
         alert_rows = cur.fetchall()
         alerts = [
@@ -120,33 +131,31 @@ def get_dashboard_data():
                 continue
 
             combined_cities.append({
+                "location_id": meta["location_id"],
                 "adm4_code": meta["adm4_code"],
                 "city_name": meta["city_name"],
                 "province": meta["province"],
                 "latitude": meta["latitude"],
                 "longitude": meta["longitude"],
                 "recorded_at": doc.get("recorded_at"),
+                "updated_time_wib": format_jam_wib(doc.get("recorded_at")),
                 "weather": doc.get("weather_bmkg", {}),
                 "air_quality": doc.get("air_quality_openmeteo", {}),
+                "hourly_forecast": doc.get("hourly_forecast", []),
+                "daily_forecast": doc.get("daily_forecast", []),
                 "aqi_status": doc.get("aqi_status", {}),
             })
 
-        combined_cities.sort(key=lambda x: x["air_quality"].get("pm2_5", 0), reverse=True)
+        combined_cities.sort(key=lambda x: x["city_name"])
 
         total_mongo_docs = readings_collection.count_documents({})
-        avg_temp = round(
-            sum(c["weather"].get("temperature_c", 0) for c in combined_cities) / len(combined_cities), 1
-        ) if combined_cities else 0
-        avg_pm25 = round(
-            sum(c["air_quality"].get("pm2_5", 0) for c in combined_cities) / len(combined_cities), 1
-        ) if combined_cities else 0
+        wib_now = datetime.now(timezone(timedelta(hours=7)))
 
         return JSONResponse({
+            "server_time_wib": wib_now.strftime("%H.%M WIB"),
             "summary": {
                 "total_cities": len(combined_cities),
                 "total_mongo_docs": total_mongo_docs,
-                "avg_temp": avg_temp,
-                "avg_pm25": avg_pm25,
                 "total_alerts": len(alerts),
             },
             "cities": combined_cities,
@@ -158,9 +167,41 @@ def get_dashboard_data():
         return JSONResponse(status_code=500, content={"error": str(e)})
 
 
+@app.get("/api/city-history/{location_id}")
+def get_city_history(location_id: int):
+    """Mengambil 12 pembacaan historis PM2.5 terakhir dari MongoDB untuk grafik Tren 12 Jam"""
+    try:
+        readings_collection = get_readings_collection()
+        cursor = (
+            readings_collection.find(
+                {"location_id": location_id},
+                {"_id": 0, "recorded_at": 1, "air_quality_openmeteo.pm2_5": 1},
+            )
+            .sort("timestamp_epoch", -1)
+            .limit(12)
+        )
+        docs = list(cursor)
+        docs.reverse()
+
+        history = []
+        for d in docs:
+            jam = "-"
+            try:
+                dt = datetime.fromisoformat(d.get("recorded_at", ""))
+                jam = dt.strftime("%H:%M")
+            except Exception:
+                pass
+            pm25 = d.get("air_quality_openmeteo", {}).get("pm2_5", 0)
+            history.append({"time": jam, "pm2_5": pm25})
+
+        return JSONResponse({"location_id": location_id, "history": history})
+    except Exception as e:
+        return JSONResponse(status_code=500, content={"error": str(e)})
+
+
 @app.post("/api/trigger-etl")
 def trigger_etl_now():
-    """Menjalankan siklus ETL secara manual dari tombol Dashboard"""
+    """Menjalankan siklus ETL secara manual dari tombol Sync di Dashboard"""
     try:
         from etl_pipeline import run_etl_job
         run_etl_job()

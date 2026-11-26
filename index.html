@@ -3,264 +3,1020 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hybrid Weather & Air Quality Monitoring (BMKG + Open-Meteo)</title>
+  <title>MyWeather — Pantau Cuaca & Kualitas Udara</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    #map { height: 420px; border-radius: 0.75rem; z-index: 1; }
-    .leaflet-tile-pane { filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%); }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F6FA;
+      color: #0F172A;
+    }
+    .weather-hero-card {
+      background: linear-gradient(135deg, #1354B8 0%, #0D47A1 100%);
+    }
+    .city-pill-marker {
+      background: transparent !important;
+      border: none !important;
+    }
+    .leaflet-container {
+      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      z-index: 10;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Header -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-3 h-3 rounded-full bg-emerald-400 animate-pulse"></span>
-          <h1 class="text-xl font-bold tracking-tight text-white">Nusantara Weather & Air Quality Monitor</h1>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('beranda')">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
+            <circle cx="15" cy="9" r="4" fill="#FBBF24"/>
+            <path d="M6.5 18.5H16.5C18.433 18.5 20 16.933 20 15C20 13.19 18.626 11.701 16.863 11.519C16.36 8.943 14.088 7 11.35 7C8.23 7 5.7 9.53 5.7 12.65C5.7 12.847 5.71 13.042 5.73 13.234C4.183 13.588 3 14.97 3 16.625C3 18.544 4.556 18.5 6.5 18.5Z" fill="white"/>
+          </svg>
         </div>
-        <p class="text-xs text-slate-400 mt-0.5">
-          Polyglot Architecture: <span class="text-emerald-400 font-medium">PostgreSQL (Supabase)</span> + <span class="text-green-400 font-medium">MongoDB Atlas</span> | Sources: BMKG & Open-Meteo
-        </p>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">MyWeather</h1>
+          <p class="text-[11px] text-slate-500 mt-0.5">Pantau Cuaca & Kualitas Udara</p>
+        </div>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="lastUpdate" class="text-xs text-slate-400">Memuat data...</span>
-        <button id="syncBtn" onclick="triggerManualSync()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition flex items-center gap-2">
-          <span>↻ Sync ETL Sekarang</span>
+
+      <!-- Search City -->
+      <div class="relative flex-1 max-w-md">
+        <div class="flex items-center bg-slate-100 border border-slate-200/80 rounded-full px-3.5 py-2 focus-within:bg-white focus-within:border-blue-500 transition">
+          <svg class="w-4 h-4 text-slate-400 mr-2 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="citySearchInput" type="text" placeholder="Cari kota (mis. Medan, Jakarta Pusat, Bandung)..."
+            class="bg-transparent text-sm text-slate-800 placeholder-slate-400 focus:outline-none w-full"
+            oninput="handleSearchCity(this.value)" onfocus="handleSearchCity(this.value)" />
+        </div>
+        <div id="searchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-lg max-h-64 overflow-y-auto z-50"></div>
+      </div>
+
+      <!-- Navigation Tabs + Sync -->
+      <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+        <nav class="flex items-center gap-1 text-sm font-semibold">
+          <button id="nav-beranda" onclick="switchTab('beranda')" class="nav-btn px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700">Beranda</button>
+          <button id="nav-peringatan" onclick="switchTab('peringatan')" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Peringatan Dini Cuaca</button>
+          <button id="nav-cuaca" onclick="switchTab('cuaca')" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Cuaca</button>
+          <button id="nav-udara" onclick="switchTab('udara')" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Kualitas Udara</button>
+          <button id="nav-peta" onclick="switchTab('peta')" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100">Peta</button>
+        </nav>
+        <button id="btnSync" onclick="triggerManualETL()" title="Tarik data terbaru dari BMKG & Open-Meteo"
+          class="ml-2 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition">
+          <span id="syncIcon">↻</span>
+          <span id="syncLabel">Sync ETL</span>
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
-    <!-- KPI Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Kota Terpantau (SQL Master)</p>
-        <p id="kpiCities" class="text-3xl font-bold text-white mt-1">-</p>
-        <p class="text-xs text-slate-500 mt-1">34 Ibu Kota Provinsi Indonesia</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Rata-Rata Suhu (BMKG)</p>
-        <p id="kpiTemp" class="text-3xl font-bold text-sky-400 mt-1">- °C</p>
-        <p class="text-xs text-slate-500 mt-1">Sumber: API Prakiraan Cuaca BMKG</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Rata-Rata PM2.5 (Open-Meteo)</p>
-        <p id="kpiPm25" class="text-3xl font-bold text-amber-400 mt-1">- µg/m³</p>
-        <p class="text-xs text-slate-500 mt-1">Partikulat Halus Kualitas Udara</p>
-      </div>
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400 uppercase tracking-wider">Total Dokumen NoSQL (MongoDB)</p>
-        <p id="kpiMongo" class="text-3xl font-bold text-emerald-400 mt-1">-</p>
-        <p class="text-xs text-slate-500 mt-1">Time-Series Sensor Documents</p>
-      </div>
-    </div>
-
-    <!-- Map & Top Polluted Chart -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-semibold text-white">Peta Sebaran Cuaca & Kualitas Udara Real-Time</h2>
-          <span class="text-xs text-slate-400">Klik titik kota untuk detail</span>
-        </div>
-        <div id="map"></div>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col">
-        <h2 class="font-semibold text-white mb-1">Top 10 Kota PM2.5 Tertinggi</h2>
-        <p class="text-xs text-slate-400 mb-4">Agregasi real-time dari MongoDB Atlas</p>
-        <div class="flex-1 relative min-h-[340px]">
-          <canvas id="pmChart"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <!-- Alert Logs (PostgreSQL Relational Join) & City Table -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Alert Logs -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <div class="flex items-center justify-between mb-3">
+    <!-- ==================== TAB 1: BERANDA ==================== -->
+    <section id="tab-beranda" class="tab-view space-y-6">
+      <!-- Top Alert Banner -->
+      <div id="homeAlertBanner" class="bg-amber-50 border border-amber-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">⚠</span>
           <div>
-            <h2 class="font-semibold text-white">Log Peringatan Dini (PostgreSQL)</h2>
-            <p class="text-xs text-slate-400">Relasi JOIN: alert_logs × locations × aqi_thresholds</p>
+            <p id="bannerAlertTitle" class="text-sm font-bold text-amber-950">Memuat informasi peringatan dini wilayah...</p>
+            <p id="bannerAlertDesc" class="text-xs text-amber-800 mt-0.5">Menghubungkan ke PostgreSQL (Supabase) & MongoDB Atlas...</p>
           </div>
-          <span class="text-xs bg-rose-500/20 text-rose-300 px-2 py-1 rounded">SQL Relational</span>
         </div>
-        <div id="alertList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
-          <p class="text-sm text-slate-500">Memuat log peringatan...</p>
+        <button onclick="switchTab('peringatan')" class="px-4 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-semibold transition">
+          Lihat wilayah terdampak
+        </button>
+      </div>
+
+      <!-- Hero Row: Left Blue Weather Card + Right Air Quality Card -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Blue Weather Card (7 cols) -->
+        <div class="lg:col-span-7 weather-hero-card text-white rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs text-blue-100/90 font-medium">
+                Lokasi Terpilih · diperbarui <span id="heroUpdatedTime">-</span>
+              </p>
+              <h2 id="heroCityName" class="text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">-</h2>
+              <div id="heroTemp" class="text-6xl sm:text-7xl font-extrabold tracking-tight my-3">-°C</div>
+              <p class="text-sm text-blue-100 font-medium">
+                <span id="heroCondition">-</span> · terasa seperti <span id="heroApparentTemp">-°C</span>
+              </p>
+            </div>
+            <div class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center shrink-0">
+              <svg class="w-24 h-24 drop-shadow" viewBox="0 0 64 64" fill="none">
+                <circle cx="42" cy="22" r="11" fill="#FBBF24"/>
+                <path d="M18 48H45C50.5228 48 55 43.5228 55 38C55 32.83 51.075 28.575 46.038 28.054C44.6 20.695 38.108 15.143 30.286 15.143C21.372 15.143 14.143 22.372 14.143 31.286C14.143 31.849 14.172 32.405 14.228 32.954C9.808 33.966 6.429 37.914 6.429 42.643C6.429 48.126 12.446 48 18 48Z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 4 Sub-metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-blue-100">Kelembapan</p>
+              <p id="heroHumidity" class="text-base sm:text-lg font-bold mt-0.5">-%</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-blue-100">Angin</p>
+              <p id="heroWind" class="text-base sm:text-lg font-bold mt-0.5">- km/jam</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-blue-100">Jarak pandang</p>
+              <p id="heroVisibility" class="text-base sm:text-lg font-bold mt-0.5">- km</p>
+            </div>
+            <div class="bg-white/10 border border-white/15 rounded-2xl p-3">
+              <p class="text-[11px] text-blue-100">Indeks UV</p>
+              <p id="heroUV" class="text-base sm:text-lg font-bold mt-0.5">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Air Quality Card (5 cols) -->
+        <div class="lg:col-span-5 bg-white border border-slate-200/80 rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-slate-900">Kualitas Udara</h3>
+              <span class="text-xs text-slate-400 font-medium">PM2.5 · <span id="heroAqTime">-</span></span>
+            </div>
+
+            <div class="mt-4 flex items-baseline gap-2">
+              <span id="heroPm25" class="text-5xl font-extrabold text-blue-700 tracking-tight">-</span>
+              <span class="text-sm text-slate-500 font-medium">µg/m³</span>
+            </div>
+
+            <div class="mt-3">
+              <span id="heroAqBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+                Memuat...
+              </span>
+            </div>
+
+            <!-- Spectrum Bar -->
+            <div class="mt-5">
+              <div class="relative h-2 w-full rounded-full overflow-hidden flex">
+                <div class="w-1/5 bg-emerald-500"></div>
+                <div class="w-1/5 bg-blue-600"></div>
+                <div class="w-1/5 bg-amber-400"></div>
+                <div class="w-1/5 bg-red-500"></div>
+                <div class="w-1/5 bg-purple-800"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                <span>Baik</span>
+                <span>Berbahaya</span>
+              </div>
+            </div>
+
+            <p id="heroAqAdvice" class="text-xs text-slate-600 leading-relaxed mt-4">
+              Memuat saran kesehatan kualitas udara...
+            </p>
+          </div>
+
+          <div class="mt-5 pt-3 border-t border-slate-100">
+            <button onclick="switchTab('udara')" class="text-xs font-bold text-blue-700 hover:text-blue-800 inline-flex items-center gap-1">
+              Lihat detail kualitas udara →
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Full 34 Cities Table -->
-      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4 overflow-hidden">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="font-semibold text-white">Data Gabungan 34 Ibu Kota Provinsi</h2>
-            <p class="text-xs text-slate-400">Hasil Transformasi ETL BMKG + Open-Meteo</p>
-          </div>
-          <span class="text-xs bg-emerald-500/20 text-emerald-300 px-2 py-1 rounded">MongoDB NoSQL</span>
+      <!-- Hourly Forecast Card -->
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-bold text-slate-900">Prakiraan per Jam</h3>
+          <span class="text-xs text-slate-400">Sumber: Open-Meteo & BMKG</span>
         </div>
-        <div class="overflow-x-auto max-h-[380px]">
-          <table class="w-full text-left text-sm">
-            <thead class="text-xs uppercase bg-slate-800/80 text-slate-300 sticky top-0">
-              <tr>
-                <th class="px-3 py-2.5">Kota</th>
-                <th class="px-3 py-2.5">Cuaca (BMKG)</th>
-                <th class="px-3 py-2.5">Suhu / Lembap</th>
-                <th class="px-3 py-2.5">PM2.5</th>
-                <th class="px-3 py-2.5">PM10</th>
-                <th class="px-3 py-2.5">Status AQI</th>
+        <div id="hourlyCardsContainer" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          <!-- Diisi otomatis via JS -->
+        </div>
+      </div>
+
+      <!-- Major Cities Weather -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-slate-900">Cuaca Kota Besar</h3>
+          <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
+            <button onclick="setMajorCityDay(0)" id="dayBtn-0" class="day-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-700 text-white">Hari ini</button>
+            <button onclick="setMajorCityDay(1)" id="dayBtn-1" class="day-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Besok</button>
+            <button onclick="setMajorCityDay(2)" id="dayBtn-2" class="day-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Lusa</button>
+          </div>
+        </div>
+        <div id="majorCitiesGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+          <!-- 5 kartu kota besar -->
+        </div>
+      </div>
+
+      <!-- Bottom Row: Mini Map + Top PM2.5 Cities -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Mini Map (7 cols) -->
+        <div class="lg:col-span-7 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-bold text-slate-900">Peta Pemantauan</h3>
+            <span class="text-xs text-slate-400">Klik penanda kota untuk memilih lokasi</span>
+          </div>
+          <div id="miniMap" class="w-full h-72 rounded-2xl border border-slate-200 overflow-hidden"></div>
+        </div>
+
+        <!-- Top PM2.5 Cities (5 cols) -->
+        <div class="lg:col-span-5 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900">Pantauan PM2.5 Kota</h3>
+              <button onclick="switchTab('peta')" class="text-xs font-bold text-blue-700 hover:underline">Buka peta lengkap →</button>
+            </div>
+            <div id="topPm25List" class="divide-y divide-slate-100">
+              <!-- Top 5 kota PM2.5 tertinggi -->
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-4 pt-3 border-t border-slate-100">
+            Data agregasi real-time dari MongoDB Atlas (34 Ibu Kota Provinsi).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PERINGATAN DINI CUACA ==================== -->
+    <section id="tab-peringatan" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Peringatan Dini Cuaca & Polusi</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Catatan relasional PostgreSQL (Supabase) · Relasi alert_logs × locations × aqi_thresholds</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
+          <button onclick="filterAlerts('SEMUA')" id="alertFilter-SEMUA" class="alert-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white">Semua</button>
+          <button onclick="filterAlerts('WASPADA')" id="alertFilter-WASPADA" class="alert-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Waspada</button>
+          <button onclick="filterAlerts('SIAGA')" id="alertFilter-SIAGA" class="alert-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Siaga</button>
+          <button onclick="filterAlerts('AWAS')" id="alertFilter-AWAS" class="alert-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Awas</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Alert List -->
+        <div id="alertsListContainer" class="lg:col-span-5 space-y-3">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Right Detail & Guidelines -->
+        <div class="lg:col-span-7 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm space-y-5">
+          <div>
+            <span id="detailAlertBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Siaga</span>
+            <h3 id="detailAlertTitle" class="text-xl font-extrabold text-slate-900 mt-2">Pilih peringatan di samping untuk melihat detail</h3>
+            <p id="detailAlertTime" class="text-xs text-slate-500 mt-1">-</p>
+            <p id="detailAlertDesc" class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Sistem MyWeather memantau anomali curah hujan lebat dari BMKG dan lonjakan partikulat PM2.5 dari Open-Meteo secara otomatis.
+            </p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-4">
+            <h4 class="text-sm font-bold text-slate-900 mb-2">Yang perlu dilakukan</h4>
+            <ul class="text-xs text-slate-600 space-y-2 list-disc pl-4">
+              <li>Hindari berteduh di bawah pohon besar atau papan reklame saat hujan disertai angin kencang.</li>
+              <li>Gunakan masker pelindung pernapasan apabila nilai PM2.5 berada pada kategori Tidak Sehat.</li>
+              <li>Pantau pembaruan prakiraan cuaca dan kualitas udara secara berkala melalui dashboard MyWeather.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PRAKIRAAN CUACA 7 HARI ==================== -->
+    <section id="tab-cuaca" class="tab-view hidden space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Prakiraan Cuaca</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Prakiraan 7 hari ke depan berdasarkan koordinat wilayah terpilih</p>
+      </div>
+
+      <!-- Quick City Pills -->
+      <div id="quickCityPills" class="flex flex-wrap gap-2">
+        <!-- Diisi via JS -->
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Current Weather Summary Card -->
+        <div class="lg:col-span-4 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 id="fcCityName" class="text-xl font-extrabold text-slate-900">-</h3>
+            <div class="flex items-center gap-4 my-4">
+              <span id="fcCurrentTemp" class="text-5xl font-extrabold text-blue-700">-°C</span>
+              <span id="fcCurrentCond" class="text-sm font-semibold text-slate-600">-</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-2xl p-3">
+              <p class="text-[11px] text-slate-500">Kelembapan</p>
+              <p id="fcHumidity" class="text-base font-bold text-slate-900 mt-0.5">-%</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3">
+              <p class="text-[11px] text-slate-500">Angin</p>
+              <p id="fcWind" class="text-base font-bold text-slate-900 mt-0.5">- km/jam</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3">
+              <p class="text-[11px] text-slate-500">Jarak pandang</p>
+              <p id="fcVisibility" class="text-base font-bold text-slate-900 mt-0.5">- km</p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3">
+              <p class="text-[11px] text-slate-500">Indeks UV</p>
+              <p id="fcUV" class="text-base font-bold text-slate-900 mt-0.5">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Forecast Table -->
+        <div class="lg:col-span-8 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-4">Prakiraan 7 Hari</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs text-slate-400">
+                  <th class="py-2.5 font-semibold">Hari</th>
+                  <th class="py-2.5 font-semibold">Kondisi</th>
+                  <th class="py-2.5 font-semibold text-right">Suhu min/maks</th>
+                  <th class="py-2.5 font-semibold text-right">Peluang hujan</th>
+                </tr>
+              </thead>
+              <tbody id="dailyForecastTableBody" class="divide-y divide-slate-100 text-sm">
+                <!-- Diisi via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DETAIL KUALITAS UDARA ==================== -->
+    <section id="tab-udara" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Kualitas Udara</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Konsentrasi polutan real-time & tren historis dari MongoDB Atlas</p>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-slate-400">Stasiun pemantauan</p>
+          <p id="aqStationName" class="text-sm font-bold text-slate-800">-</p>
+        </div>
+      </div>
+
+      <!-- Top Row: Blue PM2.5 Card + 12-Step History Bar Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 weather-hero-card text-white rounded-3xl p-7 flex flex-col justify-between shadow-sm">
+          <div>
+            <p class="text-xs text-blue-100"><span id="aqCardCity">-</span> sekarang</p>
+            <div id="aqCardPm25" class="text-6xl font-extrabold tracking-tight my-3">-</div>
+            <p class="text-xs text-blue-100">µg/m³ PM2.5</p>
+          </div>
+          <div class="mt-6">
+            <span id="aqCardBadge" class="inline-block px-4 py-1.5 rounded-full bg-white text-blue-900 text-xs font-extrabold">
+              -
+            </span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Tren Pemantauan Terakhir (MongoDB Time-Series)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">PM2.5 dalam µg/m³; ambang kategori Tidak Sehat di atas 55,4</p>
+          </div>
+          <div id="pm25HistoryBars" class="h-48 flex items-end justify-between gap-2 pt-8 pb-2 px-2">
+            <!-- Bar chart HTML murni agar tajam & sesuai mockup -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Pollutant Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">PM2.5</p>
+          <p id="pol-pm25" class="text-2xl font-extrabold text-slate-900 mt-2">-</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">µg/m³</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">PM10</p>
+          <p id="pol-pm10" class="text-2xl font-extrabold text-slate-900 mt-2">-</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">µg/m³</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">O₃ (Ozon)</p>
+          <p id="pol-o3" class="text-2xl font-extrabold text-slate-900 mt-2">-</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">µg/m³</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">NO₂</p>
+          <p id="pol-no2" class="text-2xl font-extrabold text-slate-900 mt-2">-</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">µg/m³</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">SO₂</p>
+          <p id="pol-so2" class="text-2xl font-extrabold text-slate-900 mt-2">-</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">µg/m³</p>
+        </div>
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
+          <p class="text-xs font-bold text-slate-500">CO</p>
+          <p id="pol-co" class="text-2xl font-extrabold text-slate-900 mt-2">-</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">µg/m³</p>
+        </div>
+      </div>
+
+      <!-- PM2.5 Category Guide Table -->
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Panduan Kategori PM2.5 (PostgreSQL Master Thresholds)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-400">
+                <th class="py-2.5 font-semibold">Kategori</th>
+                <th class="py-2.5 font-semibold">Rentang (µg/m³)</th>
+                <th class="py-2.5 font-semibold">Saran kesehatan</th>
               </tr>
             </thead>
-            <tbody id="cityTableBody" class="divide-y divide-slate-800"></tbody>
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tr>
+                <td class="py-3 font-bold text-emerald-600">Baik</td>
+                <td class="py-3 text-slate-600">0 – 15,5</td>
+                <td class="py-3 text-slate-600">Aman untuk beraktivitas di luar ruang.</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-bold text-blue-700">Sedang</td>
+                <td class="py-3 text-slate-600">15,6 – 55,4</td>
+                <td class="py-3 text-slate-600">Kelompok sensitif sebaiknya mengurangi aktivitas berat.</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-bold text-amber-600">Tidak Sehat</td>
+                <td class="py-3 text-slate-600">55,5 – 150,4</td>
+                <td class="py-3 text-slate-600">Kurangi aktivitas luar ruang dan gunakan masker.</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-bold text-red-600">Sangat Tidak Sehat</td>
+                <td class="py-3 text-slate-600">150,5 – 250,4</td>
+                <td class="py-3 text-slate-600">Hindari aktivitas luar ruang.</td>
+              </tr>
+              <tr>
+                <td class="py-3 font-bold text-purple-800">Berbahaya</td>
+                <td class="py-3 text-slate-600">di atas 250,4</td>
+                <td class="py-3 text-slate-600">Tetap di dalam ruangan dan tutup ventilasi.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ==================== TAB 5: PETA PEMANTAUAN LENGKAP ==================== -->
+    <section id="tab-peta" class="tab-view hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Peta Pemantauan</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Peta interaktif koordinat 34 ibu kota provinsi Indonesia</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl p-1">
+          <button onclick="setMapLayer('temp')" id="layerBtn-temp" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white">Suhu</button>
+          <button onclick="setMapLayer('rain')" id="layerBtn-rain" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Curah Hujan</button>
+          <button onclick="setMapLayer('wind')" id="layerBtn-wind" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">Angin</button>
+          <button onclick="setMapLayer('pm25')" id="layerBtn-pm25" class="layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">PM2.5</button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-4 shadow-sm">
+        <div id="fullMap" class="w-full h-[430px] rounded-2xl border border-slate-200 overflow-hidden"></div>
+      </div>
+
+      <!-- Bottom Selected City Summary Bar -->
+      <div class="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm">
+        <h3 id="mapBottomCityName" class="text-lg font-extrabold text-slate-900 mb-4">-</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          <div class="bg-slate-50 rounded-2xl p-4">
+            <p class="text-xs text-slate-500">Suhu</p>
+            <p id="mapBottomTemp" class="text-2xl font-extrabold text-slate-900 mt-1">-°C</p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4">
+            <p class="text-xs text-slate-500">Curah Hujan</p>
+            <p id="mapBottomRain" class="text-2xl font-extrabold text-slate-900 mt-1">- mm</p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4">
+            <p class="text-xs text-slate-500">Angin</p>
+            <p id="mapBottomWind" class="text-2xl font-extrabold text-slate-900 mt-1">- km/j</p>
+          </div>
+          <div class="bg-slate-50 rounded-2xl p-4">
+            <p class="text-xs text-slate-500">PM2.5 (µg/m³)</p>
+            <p id="mapBottomPm25" class="text-2xl font-extrabold text-slate-900 mt-1">-</p>
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
-  <script>
-    // Inisialisasi Peta Indonesia
-    // Inisialisasi Peta Indonesia (OpenStreetMap Gratis Tanpa API Key)
-    const map = L.map('map').setView([-2.5, 118.0], 5);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 18,
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-    let markersLayer = L.layerGroup().addTo(map);
-    let pmChartInstance = null;
 
-    async function loadDashboard() {
+  <!-- FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 border-t border-slate-200/70 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+    <p>MyWeather · Sistem Pemantauan Cuaca & Kualitas Udara Berbasis Arsitektur Hybrid (PostgreSQL + MongoDB Atlas).</p>
+    <p id="footerStats">Memuat status database...</p>
+  </footer>
+
+  <script>
+    let allCities = [];
+    let allAlerts = [];
+    let selectedCity = null;
+    let majorDayOffset = 0;
+    let activeMapLayer = 'temp';
+    let miniMapInstance = null;
+    let miniMapLayerGroup = null;
+    let fullMapInstance = null;
+    let fullMapLayerGroup = null;
+
+    function formatIdNum(num, digits = 1) {
+      if (num === null || num === undefined || isNaN(num)) return '-';
+      return Number(num).toLocaleString('id-ID', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function getUvLabel(uv) {
+      const val = Number(uv || 0);
+      if (val <= 2) return `${val} Rendah`;
+      if (val <= 5) return `${val} Sedang`;
+      if (val <= 7) return `${val} Tinggi`;
+      return `${val} Sangat Tinggi`;
+    }
+
+    function initMaps() {
+      if (!miniMapInstance) {
+        miniMapInstance = L.map('miniMap', { zoomControl: true }).setView([-2.2, 118.0], 4);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(miniMapInstance);
+        miniMapLayerGroup = L.layerGroup().addTo(miniMapInstance);
+      }
+
+      if (!fullMapInstance) {
+        fullMapInstance = L.map('fullMap', { zoomControl: true }).setView([-2.2, 118.0], 5);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 18,
+          attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(fullMapInstance);
+        fullMapLayerGroup = L.layerGroup().addTo(fullMapInstance);
+      }
+    }
+
+    async function loadDashboardData() {
       try {
         const res = await fetch('/api/dashboard-data');
         const data = await res.json();
+        if (data.error) throw new Error(data.error);
 
-        // Update KPI
-        document.getElementById('kpiCities').textContent = data.summary.total_cities;
-        document.getElementById('kpiTemp').textContent = `${data.summary.avg_temp} °C`;
-        document.getElementById('kpiPm25').textContent = `${data.summary.avg_pm25} µg/m³`;
-        document.getElementById('kpiMongo').textContent = data.summary.total_mongo_docs.toLocaleString('id-ID');
+        allCities = data.cities || [];
+        allAlerts = data.alerts || [];
 
-        if (data.cities.length > 0 && data.cities[0].recorded_at) {
-          const dt = new Date(data.cities[0].recorded_at);
-          document.getElementById('lastUpdate').textContent = `Update terakhir: ${dt.toLocaleTimeString('id-ID')} WIB`;
+        document.getElementById('footerStats').textContent =
+          `${data.summary.total_cities} Kota Terpantau · ${data.summary.total_mongo_docs} Dokumen MongoDB · Pembaruan ${data.server_time_wib}`;
+
+        // Default pilih Medan atau Jakarta Pusat jika belum ada kota terpilih
+        if (!selectedCity && allCities.length > 0) {
+          selectedCity = allCities.find(c => c.city_name.toLowerCase().includes('medan'))
+            || allCities.find(c => c.city_name.toLowerCase().includes('jakarta'))
+            || allCities[0];
+        } else if (selectedCity) {
+          selectedCity = allCities.find(c => c.location_id === selectedCity.location_id) || allCities[0];
         }
 
-        // Update Peta
-        markersLayer.clearLayers();
-        data.cities.forEach(c => {
-          if (!c.latitude || !c.longitude) return;
-          const color = c.aqi_status.color || '#22c55e';
-          const circle = L.circleMarker([c.latitude, c.longitude], {
-            radius: 9,
-            fillColor: color,
-            color: '#ffffff',
-            weight: 1.5,
-            opacity: 1,
-            fillOpacity: 0.85
-          });
-
-          circle.bindPopup(`
-            <div style="color:#0f172a; min-width:180px;">
-              <strong>${c.city_name}</strong> (${c.province})<br/>
-              <hr style="margin:4px 0;"/>
-              🌤️ Cuaca: <b>${c.weather.condition_desc}</b> (${c.weather.temperature_c}°C)<br/>
-              💨 Kelembapan: ${c.weather.humidity_pct}% | Angin: ${c.weather.wind_speed_kmh} km/j<br/>
-              🏭 PM2.5: <b>${c.air_quality.pm2_5} µg/m³</b><br/>
-              📊 Status: <span style="font-weight:bold; color:${color};">${c.aqi_status.label}</span>
-            </div>
-          `);
-          circle.addTo(markersLayer);
-        });
-
-        // Update Chart Top 10 PM2.5
-        const top10 = data.cities.slice(0, 10);
-        const ctx = document.getElementById('pmChart').getContext('2d');
-        if (pmChartInstance) pmChartInstance.destroy();
-        pmChartInstance = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: top10.map(c => c.city_name),
-            datasets: [{
-              label: 'PM2.5 (µg/m³)',
-              data: top10.map(c => c.air_quality.pm2_5),
-              backgroundColor: top10.map(c => c.aqi_status.color || '#38bdf8'),
-              borderRadius: 4
-            }]
-          },
-          options: {
-            indexAxis: 'y',
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-              y: { ticks: { color: '#e2e8f0', font: { size: 11 } }, grid: { display: false } }
-            }
-          }
-        });
-
-        // Update Tabel 34 Kota
-        const tbody = document.getElementById('cityTableBody');
-        tbody.innerHTML = data.cities.map(c => `
-          <tr class="hover:bg-slate-800/40">
-            <td class="px-3 py-2.5 font-medium text-white">${c.city_name}<div class="text-xs text-slate-500">${c.province}</div></td>
-            <td class="px-3 py-2.5 text-slate-300">${c.weather.condition_desc}</td>
-            <td class="px-3 py-2.5 text-slate-300">${c.weather.temperature_c}°C / ${c.weather.humidity_pct}%</td>
-            <td class="px-3 py-2.5 font-semibold text-white">${c.air_quality.pm2_5}</td>
-            <td class="px-3 py-2.5 text-slate-400">${c.air_quality.pm10}</td>
-            <td class="px-3 py-2.5">
-              <span class="px-2 py-0.5 rounded-full text-xs font-semibold" style="background-color:${c.aqi_status.color}25; color:${c.aqi_status.color}; border:1px solid ${c.aqi_status.color}50;">
-                ${c.aqi_status.label}
-              </span>
-            </td>
-          </tr>
-        `).join('');
-
-        // Update Alert Logs dari PostgreSQL
-        const alertBox = document.getElementById('alertList');
-        if (data.alerts.length === 0) {
-          alertBox.innerHTML = `<p class="text-sm text-slate-500">Belum ada kota dengan status Tidak Sehat / Berbahaya.</p>`;
-        } else {
-          alertBox.innerHTML = data.alerts.map(a => `
-            <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
-              <div class="flex items-center justify-between">
-                <span class="font-semibold text-sm text-white">${a.city_name}</span>
-                <span class="text-xs font-bold px-2 py-0.5 rounded" style="background-color:${a.color_code}25; color:${a.color_code};">${a.status_label}</span>
-              </div>
-              <p class="text-xs text-slate-300 mt-1">PM2.5 tercatat: <b>${a.recorded_pm25} µg/m³</b> • Cuaca: ${a.weather_condition}</p>
-              <p class="text-[11px] text-slate-500 mt-1">${a.triggered_at} WIB</p>
-            </div>
-          `).join('');
-        }
-
+        renderAlertBanner();
+        renderAlertsTab('SEMUA');
+        renderSelectedCityViews();
+        renderMajorCities();
+        renderTopPm25List();
+        renderQuickCityPills();
+        renderMapMarkers();
       } catch (err) {
         console.error('Gagal memuat dashboard:', err);
       }
     }
 
-    async function triggerManualSync() {
-      const btn = document.getElementById('syncBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span>⏳ Menarik 34 Kota...</span>';
+    function selectCityById(locationId) {
+      const found = allCities.find(c => c.location_id === locationId);
+      if (!found) return;
+      selectedCity = found;
+      renderSelectedCityViews();
+      renderMapMarkers();
+      document.getElementById('searchDropdown').classList.add('hidden');
+    }
+
+    function renderSelectedCityViews() {
+      if (!selectedCity) return;
+      const w = selectedCity.weather || {};
+      const aq = selectedCity.air_quality || {};
+      const st = selectedCity.aqi_status || {};
+
+      // 1. Beranda Hero Weather Card
+      document.getElementById('heroUpdatedTime').textContent = selectedCity.updated_time_wib || '-';
+      document.getElementById('heroCityName').textContent = selectedCity.city_name;
+      document.getElementById('heroTemp').textContent = `${Math.round(w.temperature_c ?? 29)}°C`;
+      document.getElementById('heroCondition').textContent = w.condition_desc || 'Berawan';
+      document.getElementById('heroApparentTemp').textContent = `${Math.round(w.apparent_temp_c ?? w.temperature_c ?? 31)}°C`;
+      document.getElementById('heroHumidity').textContent = `${Math.round(w.humidity_pct ?? 75)}%`;
+      document.getElementById('heroWind').textContent = `${Math.round(w.wind_speed_kmh ?? 10)} km/jam`;
+      document.getElementById('heroVisibility').textContent = `${formatIdNum(w.visibility_km ?? 8, 0)} km`;
+      document.getElementById('heroUV').textContent = getUvLabel(w.uv_index ?? 6);
+
+      // 2. Beranda Air Quality Card
+      document.getElementById('heroAqTime').textContent = selectedCity.updated_time_wib || '-';
+      document.getElementById('heroPm25').textContent = formatIdNum(aq.pm2_5 ?? 0, 1);
+      const badgeEl = document.getElementById('heroAqBadge');
+      badgeEl.textContent = st.label || 'Sedang';
+      document.getElementById('heroAqAdvice').textContent =
+        st.recommendation || 'Aktivitas luar ruang masih aman. Kelompok sensitif sebaiknya mengurangi aktivitas berat.';
+
+      // 3. Prakiraan per Jam
+      const hourlyContainer = document.getElementById('hourlyCardsContainer');
+      const hourlyList = selectedCity.hourly_forecast || [];
+      if (hourlyList.length > 0) {
+        hourlyContainer.innerHTML = hourlyList.map(h => `
+          <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-3.5 text-center hover:border-blue-300 transition">
+            <p class="text-xs text-slate-400 font-medium">${h.time}</p>
+            <p class="text-xl font-extrabold text-slate-900 my-1.5">${h.temp}°</p>
+            <p class="text-xs font-semibold text-slate-700 truncate">${h.condition}</p>
+            <p class="text-[11px] text-blue-600 font-semibold mt-1">Hujan ${h.rain_prob}%</p>
+          </div>
+        `).join('');
+      } else {
+        hourlyContainer.innerHTML = `<p class="text-xs text-slate-400 col-span-8">Klik tombol Sync ETL di kanan atas untuk memuat prakiraan per jam terbaru.</p>`;
+      }
+
+      // 4. Tab Cuaca (7 Hari)
+      document.getElementById('fcCityName').textContent = selectedCity.city_name;
+      document.getElementById('fcCurrentTemp').textContent = `${Math.round(w.temperature_c ?? 29)}°C`;
+      document.getElementById('fcCurrentCond').textContent = w.condition_desc || 'Berawan';
+      document.getElementById('fcHumidity').textContent = `${Math.round(w.humidity_pct ?? 75)}%`;
+      document.getElementById('fcWind').textContent = `${Math.round(w.wind_speed_kmh ?? 10)} km/jam`;
+      document.getElementById('fcVisibility').textContent = `${formatIdNum(w.visibility_km ?? 8, 0)} km`;
+      document.getElementById('fcUV').textContent = getUvLabel(w.uv_index ?? 6);
+
+      const dailyBody = document.getElementById('dailyForecastTableBody');
+      const dailyList = selectedCity.daily_forecast || [];
+      dailyBody.innerHTML = dailyList.map(d => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 font-bold text-slate-800">${d.date_label}</td>
+          <td class="py-3 text-slate-600">${d.condition}</td>
+          <td class="py-3 text-right font-bold text-slate-900">${d.temp_min}° / ${d.temp_max}°</td>
+          <td class="py-3 text-right font-semibold text-blue-600">${d.rain_prob}%</td>
+        </tr>
+      `).join('');
+
+      // 5. Tab Kualitas Udara
+      document.getElementById('aqStationName').textContent = selectedCity.city_name;
+      document.getElementById('aqCardCity').textContent = `${selectedCity.city_name} sekarang`;
+      document.getElementById('aqCardPm25').textContent = formatIdNum(aq.pm2_5 ?? 0, 1);
+      document.getElementById('aqCardBadge').textContent = st.label || 'Sedang';
+
+      document.getElementById('pol-pm25').textContent = formatIdNum(aq.pm2_5 ?? 0, 1);
+      document.getElementById('pol-pm10').textContent = Math.round(aq.pm10 ?? 0);
+      document.getElementById('pol-o3').textContent = Math.round(aq.ozone ?? 0);
+      document.getElementById('pol-no2').textContent = Math.round(aq.nitrogen_dioxide ?? 0);
+      document.getElementById('pol-so2').textContent = Math.round(aq.sulphur_dioxide ?? 0);
+      document.getElementById('pol-co').textContent = Math.round(aq.carbon_monoxide ?? 0);
+
+      // 6. Tab Peta Bottom Bar
+      document.getElementById('mapBottomCityName').textContent = selectedCity.city_name;
+      document.getElementById('mapBottomTemp').textContent = `${Math.round(w.temperature_c ?? 29)}°C`;
+      document.getElementById('mapBottomRain').textContent = `${formatIdNum(w.precipitation_mm ?? 0, 1)} mm`;
+      document.getElementById('mapBottomWind').textContent = `${Math.round(w.wind_speed_kmh ?? 10)} km/j`;
+      document.getElementById('mapBottomPm25').textContent = formatIdNum(aq.pm2_5 ?? 0, 1);
+
+      loadCityHistoryChart(selectedCity.location_id);
+      renderQuickCityPills();
+    }
+
+    async function loadCityHistoryChart(locationId) { 
+      const container = document.getElementById('pm25HistoryBars');
       try {
-        await fetch('/api/trigger-etl', { method: 'POST' });
-        await loadDashboard();
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>↻ Sync ETL Sekarang</span>';
+        const res = await fetch(`/api/city-history/${locationId}`);
+        const data = await res.json();
+        const items = data.history || [];
+        if (items.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400">Belum ada riwayat historis.</p>`;
+          return;
+        }
+        const maxVal = Math.max(...items.map(i => Number(i.pm2_5 || 0)), 60);
+        container.innerHTML = items.map(item => {
+          const val = Number(item.pm2_5 || 0);
+          const heightPct = Math.max(15, Math.round((val / maxVal) * 100));
+          const barColor = val > 55.4 ? 'bg-amber-400' : 'bg-blue-700';
+          return `
+            <div class="flex-1 flex flex-col items-center justify-end h-full">
+              <span class="text-[11px] font-bold text-slate-700 mb-1">${formatIdNum(val, 1)}</span>
+              <div class="w-full max-w-[34px] ${barColor} rounded-t-lg transition-all" style="height: ${heightPct}%"></div>
+              <span class="text-[10px] text-slate-400 mt-1.5">${item.time}</span>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = `<p class="text-xs text-slate-400">Gagal memuat tren historis.</p>`;
       }
     }
 
-    loadDashboard();
-    // Auto-refresh tampilan setiap 60 detik
-    setInterval(loadDashboard, 60000);
+    function setMajorCityDay(offset) {
+      majorDayOffset = offset;
+      document.querySelectorAll('.day-btn').forEach((btn, idx) => {
+        if (idx === offset) {
+          btn.className = 'day-btn px-3 py-1 rounded-lg text-xs font-bold bg-blue-700 text-white';
+        } else {
+          btn.className = 'day-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100';
+        }
+      });
+      renderMajorCities();
+    }
+
+    function renderMajorCities() {
+      const targetNames = ['Medan', 'Jakarta Pusat', 'Bandung', 'Surabaya', 'Makassar'];
+      const chosen = [];
+      targetNames.forEach(name => {
+        const found = allCities.find(c => c.city_name.toLowerCase().includes(name.toLowerCase()));
+        if (found) chosen.push(found);
+      });
+      while (chosen.length < 5 && chosen.length < allCities.length) {
+        const next = allCities.find(c => !chosen.includes(c));
+        if (next) chosen.push(next);
+      }
+
+      const dayLabels = ['Hari ini', 'Besok', 'Lusa'];
+      const grid = document.getElementById('majorCitiesGrid');
+      grid.innerHTML = chosen.map(city => {
+        const daily = city.daily_forecast || [];
+        let tempText = `${Math.round(city.weather?.temperature_c ?? 29)}°C`;
+        let condText = city.weather?.condition_desc || 'Berawan';
+        if (majorDayOffset > 0 && daily[majorDayOffset]) {
+          tempText = `${daily[majorDayOffset].temp_max}°C`;
+          condText = daily[majorDayOffset].condition;
+        }
+        return `
+          <div onclick="selectCityById(${city.location_id})"
+            class="bg-white border border-slate-200/80 hover:border-blue-400 rounded-2xl p-4 text-center cursor-pointer shadow-sm transition">
+            <h4 class="text-sm font-extrabold text-slate-900 truncate">${city.city_name}</h4>
+            <p class="text-[11px] text-slate-400 mt-0.5">${dayLabels[majorDayOffset]} · WIB</p>
+            <p class="text-2xl font-extrabold text-slate-900 my-2.5">${tempText}</p>
+            <p class="text-xs font-medium text-slate-600 truncate">${condText}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTopPm25List() {
+      const sorted = [...allCities]
+        .sort((a, b) => (b.air_quality?.pm2_5 || 0) - (a.air_quality?.pm2_5 || 0))
+        .slice(0, 5);
+
+      const listEl = document.getElementById('topPm25List');
+      listEl.innerHTML = sorted.map(city => {
+        const pm = city.air_quality?.pm2_5 ?? 0;
+        const label = city.aqi_status?.label || 'Sedang';
+        const pillClass = pm > 55.4
+          ? 'bg-amber-100 text-amber-800'
+          : pm <= 15.5
+          ? 'bg-emerald-100 text-emerald-800'
+          : 'bg-blue-50 text-blue-700';
+
+        return `
+          <div onclick="selectCityById(${city.location_id})" class="py-3 flex items-center justify-between cursor-pointer hover:bg-slate-50 px-2 rounded-xl transition">
+            <div>
+              <p class="text-sm font-bold text-slate-900">${city.city_name}</p>
+              <p class="text-[11px] text-slate-400">${city.updated_time_wib || '-'}</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="text-base font-extrabold text-slate-900">${formatIdNum(pm, 1)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${pillClass}">${label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAlertBanner() {
+      if (allAlerts.length > 0) {
+        const top = allAlerts[0];
+        document.getElementById('bannerAlertTitle').textContent =
+          `Peringatan dini: ${top.province} (${top.city_name})`;
+        document.getElementById('bannerAlertDesc').textContent =
+          `${top.triggered_at} WIB · Kondisi ${top.weather_condition} | PM2.5 tercatat ${formatIdNum(top.recorded_pm25, 1)} µg/m³ (${top.status_label}).`;
+      } else {
+        document.getElementById('bannerAlertTitle').textContent = 'Status Wilayah Terpantau Kondusif';
+        document.getElementById('bannerAlertDesc').textContent = 'Belum ada peringatan cuaca ekstrem atau polusi berbahaya pada siklus ETL terakhir.';
+      }
+    }
+
+    function filterAlerts(level) {
+      document.querySelectorAll('.alert-filter-btn').forEach(btn => {
+        btn.className = 'alert-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100';
+      });
+      const activeBtn = document.getElementById(`alertFilter-${level}`);
+      if (activeBtn) activeBtn.className = 'alert-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white';
+      renderAlertsTab(level);
+    }
+
+    function renderAlertsTab(level) {
+      const container = document.getElementById('alertsListContainer');
+      const filtered = allAlerts.filter(a => {
+        if (level === 'SEMUA') return true;
+        if (level === 'WASPADA') return a.status_label === 'Sedang';
+        if (level === 'SIAGA') return a.status_label === 'Tidak Sehat';
+        if (level === 'AWAS') return a.status_label === 'Sangat Tidak Sehat' || a.status_label === 'Berbahaya';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 text-xs text-slate-500">
+            Tidak ada catatan log pada kategori filter ini.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((a, idx) => `
+        <div onclick="showAlertDetail(${idx})" class="bg-white border border-slate-200 hover:border-blue-400 rounded-2xl p-4 cursor-pointer shadow-sm transition">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${a.status_label}</span>
+          <h4 class="text-base font-extrabold text-slate-900 mt-1.5">${a.province} — ${a.city_name}</h4>
+          <p class="text-xs text-slate-600 mt-0.5">${a.weather_condition} · PM2.5 ${formatIdNum(a.recorded_pm25, 1)} µg/m³</p>
+          <p class="text-[11px] text-slate-400 mt-1">${a.triggered_at} WIB</p>
+        </div>
+      `).join('');
+
+      showAlertDetail(0, filtered);
+    }
+
+    function showAlertDetail(index, customList = null) {
+      const list = customList || allAlerts;
+      const item = list[index];
+      if (!item) return;
+      document.getElementById('detailAlertBadge').textContent = item.status_label;
+      document.getElementById('detailAlertTitle').textContent = `${item.weather_condition} & Pemantauan Udara di ${item.city_name}, ${item.province}`;
+      document.getElementById('detailAlertTime').textContent = `Tercatat pada ${item.triggered_at} WIB · Log ID #${item.alert_id} (PostgreSQL)`;
+      document.getElementById('detailAlertDesc').textContent =
+        `Sistem mendeteksi kondisi ${item.weather_condition.toLowerCase()} dengan konsentrasi partikulat halus PM2.5 sebesar ${formatIdNum(item.recorded_pm25, 1)} µg/m³ (Kategori: ${item.status_label}).`;
+    }
+
+    function renderQuickCityPills() {
+      const container = document.getElementById('quickCityPills');
+      const sample = allCities.slice(0, 8);
+      if (selectedCity && !sample.some(c => c.location_id === selectedCity.location_id)) {
+        sample[0] = selectedCity;
+      }
+      container.innerHTML = sample.map(c => {
+        const isSelected = selectedCity && c.location_id === selectedCity.location_id;
+        return `
+          <button onclick="selectCityById(${c.location_id})"
+            class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
+              isSelected
+                ? 'bg-blue-700 text-white border-blue-700'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-blue-400'
+            }">
+            ${c.city_name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setMapLayer(layer) {
+      activeMapLayer = layer;
+      document.querySelectorAll('.layer-btn').forEach(btn => {
+        btn.className = 'layer-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100';
+      });
+      const active = document.getElementById(`layerBtn-${layer}`);
+      if (active) active.className = 'layer-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white';
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      initMaps();
+      miniMapLayerGroup.clearLayers();
+      fullMapLayerGroup.clearLayers();
+
+      allCities.forEach(city => {
+        const isSelected = selectedCity && city.location_id === selectedCity.location_id;
+        const w = city.weather || {};
+        const aq = city.air_quality || {};
+
+        let metricValue = `${Math.round(w.temperature_c ?? 29)}°C`;
+        if (activeMapLayer === 'rain') metricValue = `${formatIdNum(w.precipitation_mm ?? 0, 1)} mm`;
+        if (activeMapLayer === 'wind') metricValue = `${Math.round(w.wind_speed_kmh ?? 10)} km/j`;
+        if (activeMapLayer === 'pm25') metricValue = `${formatIdNum(aq.pm2_5 ?? 0, 1)}`;
+
+        // Mini Map Circle Marker
+        const miniCircle = L.circleMarker([city.latitude, city.longitude], {
+          radius: isSelected ? 8 : 6,
+          fillColor: isSelected ? '#1D4ED8' : (city.aqi_status?.color || '#2563EB'),
+          color: '#FFFFFF',
+          weight: 2,
+          fillOpacity: 0.9
+        }).bindTooltip(`${city.city_name}: ${Math.round(w.temperature_c ?? 29)}°C | PM2.5 ${formatIdNum(aq.pm2_5 ?? 0, 1)}`);
+        miniCircle.on('click', () => selectCityById(city.location_id));
+        miniCircle.addTo(miniMapLayerGroup);
+
+        // Full Map Pill Marker (seperti mockup Peta Pemantauan)
+        const pillHtml = `
+          <div style="transform: translate(-50%, -50%);" class="inline-flex flex-col items-center px-2.5 py-1 rounded-xl border shadow-sm cursor-pointer whitespace-nowrap ${
+            isSelected
+              ? 'bg-blue-700 text-white border-blue-800'
+              : 'bg-white text-slate-900 border-slate-300'
+          }">
+            <span style="font-size:11px;font-weight:800;line-height:1.1;">${metricValue}</span>
+            <span style="font-size:9px;font-weight:600;opacity:0.85;">${city.city_name}</span>
+          </div>
+        `;
+        const icon = L.divIcon({
+          className: 'city-pill-marker',
+          html: pillHtml,
+          iconSize: [0, 0]
+        });
+        const pillMarker = L.marker([city.latitude, city.longitude], { icon });
+        pillMarker.on('click', () => selectCityById(city.location_id));
+        pillMarker.addTo(fullMapLayerGroup);
+      });
+    }
+
+    function handleSearchCity(query) {
+      const dropdown = document.getElementById('searchDropdown');
+      const q = (query || '').trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+      const matches = allCities.filter(c =>
+        c.city_name.toLowerCase().includes(q) || c.province.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400">Kota tidak ditemukan</div>`;
+      } else {
+        dropdown.innerHTML = matches.map(c => `
+          <div onclick="selectCityById(${c.location_id})" class="px-4 py-2.5 hover:bg-blue-50 cursor-pointer flex items-center justify-between border-b border-slate-100 last:border-none">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${c.city_name}</p>
+              <p class="text-[11px] text-slate-400">${c.province}</p>
+            </div>
+            <span class="text-xs font-extrabold text-blue-700">${Math.round(c.weather?.temperature_c ?? 29)}°C</span>
+          </div>
+        `).join('');
+      }
+      dropdown.classList.remove('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#citySearchInput') && !e.target.closest('#searchDropdown')) {
+        document.getElementById('searchDropdown').classList.add('hidden');
+      }
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.className = 'nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100';
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) activeNav.className = 'nav-btn px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700';
+
+      if (tabName === 'peta' && fullMapInstance) {
+        setTimeout(() => fullMapInstance.invalidateSize(), 150);
+      }
+      if (tabName === 'beranda' && miniMapInstance) {
+        setTimeout(() => miniMapInstance.invalidateSize(), 150);
+      }
+    }
+
+    async function triggerManualETL() {
+      const btn = document.getElementById('btnSync');
+      const label = document.getElementById('syncLabel');
+      btn.disabled = true;
+      label.textContent = 'Menyinkronkan...';
+      try {
+        const res = await fetch('/api/trigger-etl', { method: 'POST' });
+        const result = await res.json();
+        if (result.status === 'success') {
+          await loadDashboardData();
+        } else {
+          alert('Gagal menjalankan ETL: ' + result.message);
+        }
+      } catch (err) {
+        alert('Terjadi kesalahan jaringan saat ETL.');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Sync ETL';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initMaps();
+      loadDashboardData();
+    });
   </script>
 </body>
 </html>
